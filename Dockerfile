@@ -15,7 +15,8 @@ ENV PYTHONPATH=/build/src
 RUN mkdir -p /build/data && /opt/venv/bin/python -m ota.cli --db /build/data/index.db ingest --source fixtures --fixtures-dir fixtures
 
 FROM python:3.12-slim-bookworm AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends zlib1g && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends zlib1g && rm -rf /var/lib/apt/lists/*
+
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/src \
     PATH=/opt/venv/bin:$PATH OTA_DB=/app/data/index.db
 RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
