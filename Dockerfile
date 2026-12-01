@@ -21,6 +21,7 @@ COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 COPY --chown=app:app src ./src
 COPY --chown=app:app --from=build /build/data ./data
+COPY --chown=app:app web ./web
 USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
