@@ -1,0 +1,325 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenText Enterprise Assistant</title>
+  <style>
+    :root {
+      --navy: #10243a;
+      --blue: #1769aa;
+      --ink: #172536;
+      --muted: #687789;
+      --line: #e2e8ef;
+      --panel: #f5f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f3f6f9;
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 18px max(22px, calc((100% - 1040px)/2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    .mark {
+      width: 36px; height: 36px; border: 1px solid #7890a8;
+      border-radius: 10px; display: grid; place-items: center;
+    }
+    .header-note { color: #c4d2df; font-size: 12px; }
+    main { width: min(920px, calc(100% - 32px)); margin: 34px auto; }
+    .intro { margin-bottom: 22px; }
+    h1 { font-size: 26px; margin: 0 0 7px; }
+    .intro p { color: var(--muted); margin: 0; }
+    .workspace {
+      background: white; border: 1px solid var(--line);
+      border-radius: 16px; box-shadow: 0 10px 30px #16324a0b;
+      overflow: hidden;
+    }
+    .toolbar {
+      padding: 14px 18px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .status { display: flex; align-items: center; gap: 8px; color: #536477; font-size: 13px; }
+    .dot { width: 8px; height: 8px; background: #d49a32; border-radius: 50%; }
+    .dot.ready { background: #24966a; }
+    button { font: inherit; cursor: pointer; }
+    .text-button { border: 0; background: transparent; color: var(--blue); font-size: 13px; }
+    .messages {
+      min-height: 340px; max-height: 56vh; overflow: auto;
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .welcome { margin: auto; max-width: 520px; text-align: center; padding: 25px 10px; }
+    .welcome-icon {
+      margin: 0 auto 14px; width: 48px; height: 48px;
+      display: grid; place-items: center; border-radius: 14px;
+      background: #eaf3fb; color: var(--blue); font-size: 22px;
+    }
+    .welcome h2 { font-size: 18px; margin: 0 0 6px; }
+    .welcome p { color: var(--muted); margin: 0; }
+    .message {
+      max-width: 92%; border-radius: 14px; padding: 13px 16px;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .message.user { align-self: flex-end; background: #eaf3fb; }
+    .message.assistant {
+      align-self: flex-start; background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .message-label {
+      display: block; font-size: 11px; color: var(--muted);
+      font-weight: 700; text-transform: uppercase; margin-bottom: 5px;
+    }
+    .answer-status {
+      display: inline-block; margin-top: 10px; font-size: 11px;
+      font-weight: 700; text-transform: uppercase; color: #536477;
+    }
+    .citations { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .citations strong { display: block; font-size: 12px; margin-bottom: 7px; }
+    .citation { margin: 7px 0; font-size: 12px; color: #536477; }
+    .citation a { color: var(--blue); text-decoration: none; }
+    .warning {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      background: #fff6e6; color: #77551c; font-size: 12px;
+    }
+    .composer { border-top: 1px solid var(--line); padding: 16px 18px; }
+    input, textarea {
+      font: inherit; color: var(--ink); border: 1px solid #d5dee7;
+      border-radius: 9px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: #6ba2d0; }
+    #apiKey { width: 100%; padding: 9px 11px; font-size: 13px; margin-bottom: 12px; }
+    .question-row { display: flex; gap: 10px; align-items: flex-end; }
+    textarea { flex: 1; resize: vertical; min-height: 48px; padding: 12px 13px; }
+    .send {
+      min-width: 92px; height: 48px; border: 0;
+      border-radius: 9px; background: var(--blue);
+      color: white; font-weight: 650;
+    }
+    .send:disabled { opacity: .55; cursor: wait; }
+    .hint { color: var(--muted); font-size: 11px; margin: 9px 2px 0; }
+    footer { text-align: center; color: #7c8997; font-size: 11px; padding: 18px 0 30px; }
+    @media (max-width: 600px) {
+      header { padding: 14px 16px; }
+      .header-note { display: none; }
+      main { margin: 22px auto; }
+      .messages { padding: 16px; }
+      .question-row { align-items: stretch; }
+      .send { min-width: 74px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark">O</div>
+      <span>OpenText Enterprise Assistant</span>
+    </div>
+    <div class="header-note">Grounded knowledge assistant · Demonstration</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>How can I help?</h1>
+      <p>Ask a question about the indexed enterprise support content. Answers include source references when available.</p>
+    </section>
+
+    <section class="workspace" aria-label="Assistant chat">
+      <div class="toolbar">
+        <div class="status">
+          <span id="statusDot" class="dot"></span>
+          <span id="connectionStatus">Checking API connection...</span>
+        </div>
+        <button class="text-button" id="clearButton" type="button">Clear conversation</button>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✦</div>
+          <h2>Welcome to your enterprise assistant</h2>
+          <p>Enter your demo API key below, then ask a question to explore grounded answers and citations.</p>
+        </div>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <input id="apiKey" type="password" autocomplete="off"
+          placeholder="Enter your saved demo API key" aria-label="API key" required>
+        <div class="question-row">
+          <textarea id="question" maxlength="4000"
+            placeholder="Ask a question..." aria-label="Your question" required></textarea>
+          <button class="send" id="sendButton" type="submit">Send ↑</button>
+        </div>
+        <p class="hint">Demo environment. The current knowledge corpus contains synthetic sample content, not live OpenText support documentation.</p>
+      </form>
+    </section>
+
+    <footer>Prototype demonstration · Responses may be limited by the indexed sample content.</footer>
+  </main>
+
+  <script>
+    const API_URL = "https://opentext-agent-app.kindplant-30b3e825.eastus.azurecontainerapps.io/ask";
+
+    const form = document.getElementById("chatForm");
+    const keyInput = document.getElementById("apiKey");
+    const questionInput = document.getElementById("question");
+    const messages = document.getElementById("messages");
+    const sendButton = document.getElementById("sendButton");
+    const statusText = document.getElementById("connectionStatus");
+    const statusDot = document.getElementById("statusDot");
+
+    function setConnection(label, ready) {
+      statusText.textContent = label;
+      statusDot.classList.toggle("ready", Boolean(ready));
+    }
+
+    function addMessage(role, text, data) {
+      const welcome = document.getElementById("welcome");
+      if (welcome) welcome.remove();
+
+      const bubble = document.createElement("div");
+      bubble.className = "message " + role;
+
+      const label = document.createElement("span");
+      label.className = "message-label";
+      label.textContent = role === "user" ? "You" : "Assistant";
+      bubble.appendChild(label);
+
+      const body = document.createElement("div");
+      body.textContent = text || "";
+      bubble.appendChild(body);
+
+      if (data && role === "assistant") {
+        if (data.status) {
+          const state = document.createElement("span");
+          state.className = "answer-status";
+          state.textContent = "Status: " + data.status.replaceAll("_", " ");
+          bubble.appendChild(state);
+        }
+
+        if (Array.isArray(data.citations) && data.citations.length) {
+          const section = document.createElement("div");
+          section.className = "citations";
+          const heading = document.createElement("strong");
+          heading.textContent = "Sources";
+          section.appendChild(heading);
+
+          data.citations.forEach((citation) => {
+            const item = document.createElement("div");
+            item.className = "citation";
+            const title = document.createElement("span");
+            title.textContent = (citation.id || "Source") + " · " +
+              (citation.title || "Untitled source");
+            item.appendChild(title);
+
+            if (citation.url && /^https?:\/\//i.test(citation.url) &&
+                !citation.url.includes("fixtures.invalid")) {
+              item.appendChild(document.createTextNode(" — "));
+              const link = document.createElement("a");
+              link.href = citation.url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "Open source";
+              item.appendChild(link);
+            }
+            section.appendChild(item);
+          });
+          bubble.appendChild(section);
+        }
+
+        if (Array.isArray(data.warnings)) {
+          data.warnings.forEach((warning) => {
+            const note = document.createElement("div");
+            note.className = "warning";
+            note.textContent = warning;
+            bubble.appendChild(note);
+          });
+        }
+
+        if (data.request_id) {
+          const rid = document.createElement("div");
+          rid.className = "hint";
+          rid.textContent = "Request ID: " + data.request_id;
+          bubble.appendChild(rid);
+        }
+      }
+
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function checkApi() {
+      try {
+        const response = await fetch(API_URL.replace(/\/ask$/, "/healthz"));
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        setConnection("Agent API reachable · HTTPS", true);
+      } catch (error) {
+        setConnection("API connection unavailable", false);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const question = questionInput.value.trim();
+      const apiKey = keyInput.value;
+      if (!question || !apiKey) return;
+
+      addMessage("user", question);
+      questionInput.value = "";
+      sendButton.disabled = true;
+      sendButton.textContent = "Sending…";
+      setConnection("Waiting for assistant…", false);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": apiKey
+          },
+          body: JSON.stringify({ question })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || ("Request failed with HTTP " + response.status));
+        }
+
+        addMessage("assistant", data.answer || "The agent returned no answer.", data);
+        setConnection("Connected · " + (data.model || "agent"), true);
+      } catch (error) {
+        addMessage("assistant", "I couldn't reach the agent successfully. " + error.message);
+        setConnection("Request failed · Check API key or connection", false);
+      } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = "Send ↑";
+        questionInput.focus();
+      }
+    });
+
+    document.getElementById("clearButton").addEventListener("click", () => {
+      messages.innerHTML =
+        '<div class="welcome" id="welcome"><div class="welcome-icon">✦</div><h2>Conversation cleared</h2><p>Ask another question to continue.</p></div>';
+    });
+
+    questionInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    checkApi();
+  </script>
+</body>
+</html>
