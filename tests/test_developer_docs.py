@@ -85,12 +85,14 @@ def test_empty_or_unexpected_payload_returns_no_results():
     assert _extract_results({}) == ([], None)
     assert _extract_results({"results": {"all_results": {"content": []}}}) == ([], 0)
 
-
 def test_client_uses_zero_based_item_offset():
     class FakeResponse:
+        status_code = 200
+        headers = {}
+
         def json(self):
             return make_payload([make_document()])
-
+        
     class FakeSession:
         def __init__(self):
             self.url = None
