@@ -129,7 +129,7 @@ def make_server(
                 question = payload["question"] if isinstance(payload, dict) else None
             except (ValueError, KeyError):
                 return self._send(400, {"error": "body must be JSON with a 'question' field"}, rid)
-                        if not allow_request():
+            if not allow_request():
                 return self._send(
                     429,
                     {
