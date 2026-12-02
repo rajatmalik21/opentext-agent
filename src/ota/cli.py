@@ -10,6 +10,7 @@ from pathlib import Path
 from .app import ConfigError, build_agent
 from .config import Settings
 from .ingest.client import ClientConfig, FixtureClient, SearchClient, SourceAccessError
+from .ingest.developer_docs import DeveloperDocsClient
 from .ingest.pipeline import ingest
 from .obs import configure_logging
 from .retrieval.embedder import HashingEmbedder
@@ -36,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     ing = sub.add_parser("ingest")
-    ing.add_argument("--source", choices=["fixtures", "live"], default="fixtures")
+    ing.add_argument("--source", choices=["fixtures", "live", "developer-docs"], default="fixtures")
     ing.add_argument("--fixtures-dir", default="fixtures")
     ing.add_argument("--page-size", type=int, default=5)
     ing.add_argument("--max-pages", type=int, default=50)
@@ -66,13 +67,20 @@ def main(argv: list[str] | None = None) -> int:
     embedder = HashingEmbedder()
 
     if args.cmd == "ingest":
-        if args.source == "fixtures":
-            client: FixtureClient | SearchClient = FixtureClient(Path(args.fixtures_dir))
-        else:
-            client = SearchClient(ClientConfig(cache_dir=Path(args.cache_dir)))
-        try:
-            report = ingest(client, store, embedder, page_size=args.page_size,
-                            max_pages=args.max_pages, sweep=not args.no_sweep)
+    if args.source == "fixtures":
+        client: FixtureClient | SearchClient = FixtureClient(Path(args.fixtures_dir))
+    elif args.source == "developer-docs":
+        client = DeveloperDocsClient(
+            ClientConfig(
+                base_url="https://developer.opentext.com",
+                cache_dir=Path(args.cache_dir),
+            )
+        )
+    else:
+        client = SearchClient(ClientConfig(cache_dir=Path(args.cache_dir)))
+    try:
+        report = ingest(client, store, embedder, page_size=args.page_size,
+            max_pages=args.max_pages, sweep=not args.no_sweep)
         except SourceAccessError as exc:
             print(f"ACCESS ERROR: {exc}", file=sys.stderr)
             return 2
