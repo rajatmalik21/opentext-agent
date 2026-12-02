@@ -1,12 +1,10 @@
 """CLI: ingest | search | ask | serve | stats.   python -m ota.cli --help"""
-import os
-
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
-from pathlib import Path
 
 from .app import ConfigError, build_agent
 from .config import Settings
