@@ -72,7 +72,7 @@ def _extract_results(payload: Any) -> tuple[list[dict[str, Any]], int | None]:
         raw = _as_object(result.get("rawResult"))
 
         # Preserve page length for pagination, but do not index non-documents.
-    if raw.get("type") not in {"dx_document", "dx_api_spec_operation"}:
+        if raw.get("type") not in {"dx_document", "dx_api_spec_operation"}:
             normalized.append({})
             continue
 
