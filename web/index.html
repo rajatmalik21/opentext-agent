@@ -159,15 +159,15 @@
             placeholder="Ask a question..." aria-label="Your question" required></textarea>
           <button class="send" id="sendButton" type="submit">Send ↑</button>
         </div>
-        <p class="hint">Demo environment. The current knowledge corpus contains synthetic sample content, not live OpenText support documentation.</p>
+        <p class="hint">Demo environment. Answers are grounded in a small indexed corpus combining synthetic examples and live OpenText Developer Portal documentation.</p>
       </form>
     </section>
 
-    <footer>Prototype demonstration · Responses may be limited by the indexed sample content.</footer>
+    <footer>Prototype demonstration · Answers are limited to indexed content and may not cover all OpenText documentation.</footer>
   </main>
 
   <script>
-    const API_URL = "https://opentext-agent-app.kindplant-30b3e825.eastus.azurecontainerapps.io/ask";
+    const API_URL = "/ask";
 
     const form = document.getElementById("chatForm");
     const keyInput = document.getElementById("apiKey");
