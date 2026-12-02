@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ing = sub.add_parser("ingest")
     ing.add_argument("--source", choices=["fixtures", "live", "developer-docs"], default="fixtures")
+    ing.add_argument("--query", default="*", help="Search query for the selected source")
     ing.add_argument("--fixtures-dir", default="fixtures")
     ing.add_argument("--page-size", type=int, default=5)
     ing.add_argument("--max-pages", type=int, default=50)
@@ -85,6 +86,12 @@ def main(argv: list[str] | None = None) -> int:
                 embedder,
                 page_size=args.page_size,
                 max_pages=args.max_pages,
+                text=args.query,
+                source=(
+                    "developer-docs"
+                    if args.source == "developer-docs"
+                    else "support-search-api"
+                ),
                 sweep=not args.no_sweep,
             )
         except SourceAccessError as exc:
