@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from .app import ConfigError, build_agent
 from .config import Settings
