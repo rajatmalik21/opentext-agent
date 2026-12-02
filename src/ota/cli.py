@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("--json", action="store_true")
 
     srv = sub.add_parser("serve")
-    srv.add_argument("--model", choices=["extractive", "claude"], default="extractive")
+    srv.add_argument("--model", choices=["extractive", "claude"], default="claude")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8080)
 
