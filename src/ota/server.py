@@ -13,7 +13,10 @@ from __future__ import annotations
 import hmac
 import json
 import logging
+import threading
+import time
 import uuid
+from collections import deque
 
 from pathlib import Path
 
@@ -33,6 +36,27 @@ def make_server(
     agent: Agent, store: SQLiteStore, *, host: str = "127.0.0.1", port: int = 8080, api_key: str = ""
 ) -> ThreadingHTTPServer:
     logger = logging.getLogger("ota")
+      # Global in-memory sliding-window limits for the MVP.
+    request_times: deque[float] = deque()
+    rate_lock = threading.Lock()
+
+    def allow_request() -> bool:
+        now = time.monotonic()
+        with rate_lock:
+            # Remove requests older than 24 hours.
+            while request_times and now - request_times[0] >= 86400:
+                request_times.popleft()
+
+            hourly_count = sum(
+                1 for timestamp in request_times
+                if now - timestamp < 3600
+            )
+
+            if len(request_times) >= 10 or hourly_count >= 5:
+                return False
+
+            request_times.append(now)
+            return True
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "ota/0.1"
@@ -105,6 +129,18 @@ def make_server(
                 question = payload["question"] if isinstance(payload, dict) else None
             except (ValueError, KeyError):
                 return self._send(400, {"error": "body must be JSON with a 'question' field"}, rid)
+                        if not allow_request():
+                return self._send(
+                    429,
+                    {
+                        "error": "rate limit exceeded",
+                        "limits": {
+                            "per_hour": 5,
+                            "per_day": 10,
+                        },
+                    },
+                    rid,
+                )
             result = agent.ask(question, request_id=rid)
             self._send(STATUS_TO_HTTP.get(result.status, 500), result.to_dict(), rid)
 
