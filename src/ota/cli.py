@@ -91,6 +91,49 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ACCESS ERROR: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(report.as_dict(), indent=2))
+
+    elif args.cmd == "search":
+        for h in HybridIndex(store, embedder).search(
+            args.query, k=args.k, mode=args.mode
+        ):
+            print(f"{h.score:.4f}  [{h.product}] {h.title}\n        {h.url}")
+
+    elif args.cmd in ("ask", "serve"):
+        try:
+            agent = build_agent(settings, store, args.model)
+        except ConfigError as exc:
+            print(f"CONFIG ERROR: {exc}", file=sys.stderr)
+            return 2
+
+        if args.cmd == "ask":
+            r = agent.ask(args.question).to_dict()
+            _print_answer(r, args.json)
+            return 0 if r["status"] in ("answered", "not_found") else 1
+
+        server = make_server(
+            agent, store, host=args.host, port=args.port, api_key=settings.api_key
+        )
+        print(
+            f"serving on http://{args.host}:{args.port}  (model={args.model})",
+            file=sys.stderr,
+        )
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            server.shutdown()
+
+    else:
+        print(
+            json.dumps(
+                {
+                    "records": store.count_records(),
+                    "chunks": store.count_chunks(),
+                    "products": store.list_products(),
+                },
+                indent=2,
+            )
+        )
+
     return 0
 
 
