@@ -66,12 +66,14 @@ def _extract_results(payload: Any) -> tuple[list[dict[str, Any]], int | None]:
 
     for result in content:
         if not isinstance(result, dict):
+            normalized.append({})
             continue
 
         raw = _as_object(result.get("rawResult"))
 
-        # Do not ingest forum posts or other non-document result types.
+        # Preserve page length for pagination, but do not index non-documents.
         if raw.get("type") != "dx_document":
+            normalized.append({})
             continue
 
         title = _first_text(
@@ -85,6 +87,7 @@ def _extract_results(payload: Any) -> tuple[list[dict[str, Any]], int | None]:
             raw.get("devPathPermalink"),
         )
         if not title or not raw_url:
+            normalized.append({})
             continue
 
         url = urljoin(DEVELOPER_PORTAL + "/", raw_url)
