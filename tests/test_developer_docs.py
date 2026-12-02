@@ -83,7 +83,7 @@ def test_handles_raw_result_as_json_string():
 
 def test_empty_or_unexpected_payload_returns_no_results():
     assert _extract_results({}) == ([], None)
-    assert _extract_results({"results": {"all_results": {"content": []}}}) == ([], 0)
+    assert _extract_results({"results": {"all_results": {"content": []}}}) == ([], None)
 
 def test_client_uses_zero_based_item_offset():
     class FakeResponse:
