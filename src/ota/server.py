@@ -28,6 +28,8 @@ from .obs import log_event
 from .store.sqlite_store import SQLiteStore
 
 MAX_BODY = 8 * 1024
+MAX_REQUESTS_PER_HOUR = 30
+MAX_REQUESTS_PER_DAY = 100
 STATUS_TO_HTTP = {"answered": 200, "not_found": 200, "refused": 200, "rejected": 200,
                   "invalid": 400, "error": 502}
 
@@ -52,7 +54,10 @@ def make_server(
                 if now - timestamp < 3600
             )
 
-            if len(request_times) >= 10 or hourly_count >= 5:
+            if (
+                len(request_times) >= MAX_REQUESTS_PER_DAY
+                or hourly_count >= MAX_REQUESTS_PER_HOUR
+            ):
                 return False
 
             request_times.append(now)
