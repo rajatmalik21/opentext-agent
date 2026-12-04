@@ -210,4 +210,3 @@ The third question is important: a credible enterprise assistant must distinguis
 - **V1** refers to the original fixture-led local prototype described in the original project README and design notes.
 - **V2** refers to the later browser/API + partial public Developer Portal ingestion + live Claude + Azure test deployment state described in the project work.
 - “Verified” means observed in the recorded development/test session, not independently re-run by this document.
-- See [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md), [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) and [`docs/INTERVIEW_PREPARATION.md`](docs/INTERVIEW_PREPARATION.md).
