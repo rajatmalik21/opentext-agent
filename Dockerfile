@@ -2,7 +2,7 @@
 # Multi-stage, pinned base tag (pin by digest once resolved: `docker buildx imagetools inspect`),
 # non-root, no secrets baked in. The index is built from the SYNTHETIC fixtures at build time.
 
-FROM python:3.12-slim-bookworm AS build
+FROM python:3.13-slim-bookworm AS build
 RUN apt-get update && apt-get install -y --no-install-recommends zlib1g && rm -rf /var/lib/apt/lists/*
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
@@ -14,7 +14,7 @@ COPY fixtures ./fixtures
 ENV PYTHONPATH=/build/src
 RUN mkdir -p /build/data && /opt/venv/bin/python -m ota.cli --db /build/data/index.db ingest --source fixtures --fixtures-dir fixtures
 
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.13-slim-bookworm AS runtime
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends zlib1g && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/src \
